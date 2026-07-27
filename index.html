@@ -275,6 +275,47 @@
   @media(max-width:600px){
     .cart-fab{width:52px;height:52px;bottom:16px;right:16px}
   }
+
+  /* ============ ENCARGO PERSONALIZADO ============ */
+  /* CTA dentro de la ficha */
+  .custom-cta{background:linear-gradient(135deg,var(--paper-2),var(--paper-3));border:1px solid var(--edge);border-radius:12px;padding:16px 18px;margin-top:16px;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden}
+  .custom-cta::before{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,var(--brick) 0%,transparent 70%);opacity:.09;pointer-events:none}
+  .custom-cta .cc-icon{flex:none;width:44px;height:44px;border-radius:10px;background:var(--brick);color:#fff;display:flex;align-items:center;justify-content:center}
+  .custom-cta .cc-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .custom-cta .cc-body{flex:1;min-width:0}
+  .custom-cta .cc-title{font-family:"Fraunces",serif;font-weight:600;font-size:14.5px;text-transform:uppercase;letter-spacing:.01em;line-height:1.2;margin-bottom:3px}
+  .custom-cta .cc-desc{font-size:12.5px;color:var(--ink-soft);line-height:1.4}
+  .custom-cta button{flex:none;background:var(--ink);color:#fff;border:none;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:9px 13px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap;transition:.14s}
+  .custom-cta button:hover{background:var(--brick)}
+
+  /* Modal de encargo */
+  .custom-modal{position:fixed;inset:0;z-index:90;background:rgba(20,28,40,.55);display:none;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+  .custom-modal.open{display:flex}
+  .custom-sheet{background:var(--paper);border:1px solid var(--edge);border-radius:18px;max-width:560px;width:100%;margin:auto;overflow:hidden;box-shadow:0 30px 70px rgba(15,22,35,.35)}
+  .custom-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--edge);background:var(--paper-2)}
+  .custom-top h3{font-family:"Fraunces",serif;font-weight:600;font-size:17px;text-transform:uppercase;letter-spacing:.01em}
+  .custom-form{padding:22px 24px;display:flex;flex-direction:column;gap:16px;max-height:70vh;overflow-y:auto}
+  .cf-intro{font-size:13.5px;color:var(--ink-soft);line-height:1.5;padding:10px 12px;background:var(--paper-2);border:1px solid var(--edge);border-radius:8px}
+  .cf-intro b{color:var(--ink)}
+  .cf-row{display:flex;flex-direction:column;gap:5px}
+  .cf-row label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  .cf-row .req{color:var(--brick)}
+  .cf-row input,.cf-row textarea,.cf-row select{border:1px solid var(--edge);background:#fff;border-radius:8px;padding:10px 12px;font-family:"IBM Plex Sans",sans-serif;font-size:14px;color:var(--ink);outline:none;transition:.14s}
+  .cf-row input:focus,.cf-row textarea:focus,.cf-row select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(28,36,48,.08)}
+  .cf-row textarea{resize:vertical;min-height:80px;font-family:"IBM Plex Sans",sans-serif}
+  .cf-hint{font-size:12px;color:var(--ink-faint);margin-top:2px}
+  .cf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:480px){.cf-two{grid-template-columns:1fr}}
+  .cf-photos-note{background:#fff8ec;border:1px dashed var(--ochre,#C4922E);border-radius:8px;padding:12px 14px;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .cf-photos-note svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px;color:#C4922E}
+  .cf-photos-note b{color:var(--ink)}
+  .custom-actions{display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid var(--edge);background:var(--paper-2)}
+  .custom-actions button{flex:1;padding:12px;border-radius:10px;font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--edge);transition:.14s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .custom-actions .cf-cancel{background:#fff;color:var(--ink-soft)}
+  .custom-actions .cf-cancel:hover{color:var(--ink);background:var(--paper-3)}
+  .custom-actions .cf-send{background:var(--brick);color:#fff;border-color:var(--brick)}
+  .custom-actions .cf-send:hover{background:var(--brick-dk);border-color:var(--brick-dk)}
+  .custom-actions .cf-send svg{width:16px;height:16px;fill:currentColor}
   .buy{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:var(--brick);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:14px;border-radius:11px}
   .buy:hover{background:var(--brick-dk)}
   .buy svg{width:18px;height:18px;fill:currentColor}
@@ -422,6 +463,11 @@
   <div class="cart-foot" id="cart-foot"></div>
 </aside>
 
+<!-- MODAL ENCARGO PERSONALIZADO -->
+<div class="custom-modal" id="custom-modal" role="dialog" aria-modal="true" aria-label="Encargo personalizado">
+  <div class="custom-sheet" id="custom-sheet"></div>
+</div>
+
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Detalle de producto">
   <div class="sheet" id="sheet"></div>
 </div>
@@ -479,18 +525,6 @@ const PRODUCTS = [
     desc:"Marca la página con un dedo. Un buen regalo para lectores.",
     detalle:"Liviano, entra en cualquier libro. Se puede grabar un nombre.",
     colores:["Blanco","Negro","Dorado","Rosa","Verde"] },
-  { cat:"fidget", nombre:"Fidget estrella anti-estrés", spec:"PLA · 6 cm · print-in-place", precio:"$2.900",
-    desc:"Gira y se pliega. Sale de la impresora ya armado.",
-    detalle:"Sin tornillos ni ensamble. Perfecto para manos inquietas. Combinación de dos colores a elección.",
-    colores:["Blanco","Negro","Dorado","Rosa","Verde"] },
-  { cat:"fidget", nombre:"Cubo infinito", spec:"PETG · 4 cm · articulado", precio:"$6.500",
-    desc:"El clásico que no podés soltar.",
-    detalle:"Bisagras impresas de una sola pieza, más resistente en PETG. Combinación de dos colores a elección.",
-    colores:["Blanco","Negro","Dorado","Rosa","Verde"] },
-  { cat:"fidget", nombre:"Rombo giratorio", spec:"PLA · 5 cm", precio:"$3.200",
-    desc:"Anti-ansiedad de bolsillo.",
-    detalle:"Combinación de dos colores a elección. Silencioso, para usar en cualquier lado.",
-    colores:["Blanco","Negro","Dorado","Rosa","Verde"] },
   { cat:"qr",     nombre:"Menú QR para bar / café", spec:"Soporte 3D + carta digital", precio:"Desde $12.000",
     desc:"Soporte de mesa con TU logo + carta online que actualizás cuando quieras.",
     detalle:"Incluye el soporte impreso y el armado de la carta digital. Cambiás precios sin reimprimir nada.",
@@ -499,10 +533,21 @@ const PRODUCTS = [
     desc:"Cartelería y logos con lijado, masillado y pintura.",
     detalle:"El acabado es el diferencial: superficie lisa, pintura pareja. Se cotiza por tamaño y complejidad.",
     colores:"consultar" },
+  { cat:"llaveros", nombre:"Llavero personalizado", spec:"PLA · con argolla · a medida", precio:"Desde $2.500",
+    desc:"Llavero impreso con el diseño que quieras: nombre, logo, forma custom o replica de algo.",
+    detalle:"Trabajamos con tu idea desde cero o partiendo de una referencia. Elegís el color, el tamaño y el tipo de argolla. El precio final depende del tamaño y la complejidad del diseño.",
+    colores:["Blanco","Negro","Dorado","Rosa","Verde"],
+    custom:"llaveros" },
+  { cat:"figuras", nombre:"Figura personalizada", spec:"Impresión + post-procesado + pintura", precio:"Presupuesto a medida",
+    desc:"Muñecos, coleccionables y figuras con acabado a mano: lijado, masillado y pintura.",
+    detalle:"Trabajamos con tu referencia (foto, personaje, idea) para hacer una figura única. Podemos hacerlo desde un modelo existente o modelar desde cero. Todo el post-procesado va incluido en el precio final.",
+    colores:"consultar",
+    custom:"figuras" },
 ];
 
 const CATS=[
-  {id:"all",label:"Todos"},{id:"deco",label:"Deco & Hogar"},{id:"fidget",label:"Anti-estrés"},
+  {id:"all",label:"Todos"},{id:"deco",label:"Deco & Hogar"},
+  {id:"llaveros",label:"Llaveros"},{id:"figuras",label:"Figuras & Coleccionables"},
   {id:"qr",label:"Menús QR"},{id:"medida",label:"A medida"}
 ];
 
@@ -513,7 +558,8 @@ function icon(cat){
   const s='stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   const m={
     deco:`<svg viewBox="0 0 100 100"><path ${s} d="M30 20v34a14 14 0 0 0 14 14h4"/><path ${s} d="M22 20h16M55 66h20M70 60l8 6-8 6"/></svg>`,
-    fidget:`<svg viewBox="0 0 100 100"><path ${s} d="M50 18l9 20 22 2-16 15 5 22-20-11-20 11 5-22-16-15 22-2z"/></svg>`,
+    llaveros:`<svg viewBox="0 0 100 100"><circle ${s} cx="32" cy="50" r="14"/><path ${s} d="M46 50h34M70 50v10M80 50v14"/><circle ${s} cx="32" cy="50" r="4"/></svg>`,
+    figuras:`<svg viewBox="0 0 100 100"><circle ${s} cx="50" cy="30" r="10"/><path ${s} d="M34 78V56a16 16 0 0 1 32 0v22M42 60l-10 6M58 60l10 6"/></svg>`,
     qr:`<svg viewBox="0 0 100 100"><path ${s} d="M24 24h18v18H24zM58 24h18v18H58zM24 58h18v18H24z"/><path ${s} d="M58 58h6v6M76 58v18M58 70v6h6M70 70h6"/></svg>`,
     medida:`<svg viewBox="0 0 100 100"><path ${s} d="M28 72L60 40l-4-4-32 32zM56 44l14-14a6 6 0 0 0-8-8L48 36M64 20l16 16"/></svg>`
   };
@@ -632,6 +678,7 @@ function openSheet(i, fromHash){
           <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M12 9v6M9 12h6"/></svg>
           Agregar al carrito
         </button>
+        ${p.custom ? customCTAHTML(p.custom) : ""}
         <div class="tabs">
           <div class="tab open"><button onclick="tog(this)">Descripción <span>–</span></button><div class="panel">${p.detalle}</div></div>
           <div class="tab"><button onclick="tog(this)">Materiales y medidas <span>+</span></button><div class="panel">${p.spec}</div></div>
@@ -728,6 +775,122 @@ function renderRandom(){
   }).join("");
   el.className="rel-scroll";
   el.innerHTML=cards;
+}
+
+/* ============= ENCARGO PERSONALIZADO ============= */
+const CUSTOM_FORMS = {
+  llaveros: {
+    title: "Encargá tu llavero personalizado",
+    intro: "Contame la idea y te la cotizamos. Al enviar, se abre WhatsApp con tu pedido cargado — desde ahí <b>adjuntás las fotos de referencia</b> antes de enviar.",
+    fields: [
+      { key:"idea", label:"¿Qué querés en el llavero?", req:true, type:"textarea", placeholder:"Ej: mi nombre, un logo, la silueta de un auto, un personaje...", hint:"Contame la idea principal. Si tenés algo específico, mejor." },
+      { key:"tamano", label:"Tamaño aproximado", req:false, type:"select", options:["Chico (hasta 4 cm)","Mediano (4 a 7 cm)","Grande (más de 7 cm)","No estoy seguro"] },
+      { key:"argolla", label:"¿Con argolla?", req:false, type:"select", options:["Sí, con argolla estándar","Sí, con mosquetón","Sin argolla","No estoy seguro"] },
+      { key:"colores", label:"Colores preferidos", req:false, type:"text", placeholder:"Ej: negro y dorado / a tu criterio", hint:"Podés indicar 1 o 2 colores, o dejar que elijamos nosotros." },
+      { key:"cantidad", label:"Cantidad", req:false, type:"text", placeholder:"1", hint:"Consultá por packs si son varios." },
+      { key:"extra", label:"Comentarios adicionales", req:false, type:"textarea", placeholder:"Algo más que quieras aclarar...", hint:"Opcional." }
+    ]
+  },
+  figuras: {
+    title: "Encargá tu figura personalizada",
+    intro: "Contame qué querés y te la cotizamos. Al enviar, se abre WhatsApp con tu pedido cargado — desde ahí <b>adjuntás las fotos o referencias del personaje</b> antes de enviar.",
+    fields: [
+      { key:"personaje", label:"¿Qué figura querés?", req:true, type:"textarea", placeholder:"Ej: personaje de una serie, muñeco custom, réplica de algo...", hint:"Cuanto más específico, mejor la cotización." },
+      { key:"tamano", label:"Tamaño aproximado", req:false, type:"select", options:["Chica (hasta 8 cm)","Mediana (8 a 15 cm)","Grande (15 a 25 cm)","XL (más de 25 cm)","No estoy seguro"] },
+      { key:"pintura", label:"¿Pintada?", req:false, type:"select", options:["Sí, pintada completa","Solo detalles pintados","Sin pintar (color del filamento)","No estoy seguro"] },
+      { key:"base", label:"¿Con base / peana?", req:false, type:"select", options:["Sí","No","No estoy seguro"] },
+      { key:"extra", label:"Comentarios adicionales", req:false, type:"textarea", placeholder:"Cualquier detalle importante (poses, accesorios, plazos)...", hint:"Opcional." }
+    ]
+  }
+};
+
+function customCTAHTML(kind){
+  const info = kind==="llaveros" ?
+    { icon:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M8 12v0"/></svg>',
+      title:"¿Querés uno personalizado?", desc:"Contanos tu idea y lo cotizamos." } :
+    { icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></svg>',
+      title:"¿Querés una figura tuya?", desc:"Mandanos la referencia y la hacemos." };
+  return `<div class="custom-cta">
+    <div class="cc-icon">${info.icon}</div>
+    <div class="cc-body">
+      <div class="cc-title">${info.title}</div>
+      <div class="cc-desc">${info.desc}</div>
+    </div>
+    <button type="button" onclick="openCustomForm('${kind}')">Empezar</button>
+  </div>`;
+}
+
+function openCustomForm(kind){
+  const form = CUSTOM_FORMS[kind];
+  if(!form) return;
+  const fields = form.fields.map(f=>{
+    const req = f.req ? ' <span class="req">*</span>' : '';
+    let ctrl;
+    if(f.type==="textarea"){
+      ctrl = `<textarea id="cf-${f.key}" placeholder="${f.placeholder||''}" ${f.req?'required':''}></textarea>`;
+    } else if(f.type==="select"){
+      ctrl = `<select id="cf-${f.key}"><option value="">— Elegí una opción —</option>${f.options.map(o=>`<option>${o}</option>`).join("")}</select>`;
+    } else {
+      ctrl = `<input type="text" id="cf-${f.key}" placeholder="${f.placeholder||''}" ${f.req?'required':''}>`;
+    }
+    return `<div class="cf-row"><label>${f.label}${req}</label>${ctrl}${f.hint?`<div class="cf-hint">${f.hint}</div>`:''}</div>`;
+  }).join("");
+
+  document.getElementById("custom-sheet").innerHTML = `
+    <div class="custom-top">
+      <h3>${form.title}</h3>
+      <button class="cart-close" aria-label="Cerrar" onclick="closeCustomForm()">×</button>
+    </div>
+    <div class="custom-form">
+      <div class="cf-intro">${form.intro}</div>
+      ${fields}
+      <div class="cf-photos-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
+        <b>Fotos de referencia:</b> las vas a poder adjuntar directamente en WhatsApp cuando se abra el chat, después de enviar este formulario.
+      </div>
+    </div>
+    <div class="custom-actions">
+      <button class="cf-cancel" type="button" onclick="closeCustomForm()">Cancelar</button>
+      <button class="cf-send" type="button" onclick="submitCustomForm('${kind}')">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2m0 1.8a8.2 8.2 0 0 1 5.8 14 8.2 8.2 0 0 1-9.9 1.3l-.35-.2-2.9.77.77-2.83-.23-.36A8.2 8.2 0 0 1 12 3.8m-2.4 3.7c-.18 0-.47.07-.72.34s-.95.93-.95 2.27.98 2.63 1.11 2.81 1.9 3 4.7 4.08c2.34.9 2.82.72 3.33.68s1.63-.66 1.86-1.3.23-1.2.16-1.31-.25-.18-.52-.31-1.63-.8-1.88-.9-.44-.13-.62.14-.71.9-.87 1.08-.32.2-.6.07a6.7 6.7 0 0 1-2-1.23 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5s.25-.3.38-.44.17-.25.25-.42.04-.32-.02-.45-.61-1.48-.84-2.02-.44-.46-.6-.47Z"/></svg>
+        Enviar por WhatsApp
+      </button>
+    </div>`;
+  document.getElementById("custom-modal").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeCustomForm(){
+  document.getElementById("custom-modal").classList.remove("open");
+  document.body.style.overflow="";
+}
+function submitCustomForm(kind){
+  const form = CUSTOM_FORMS[kind];
+  if(!form) return;
+  const values = {};
+  for(const f of form.fields){
+    const el = document.getElementById("cf-"+f.key);
+    values[f.key] = (el.value||"").trim();
+    if(f.req && !values[f.key]){
+      el.focus();
+      el.style.borderColor = "var(--brick)";
+      setTimeout(()=>{ el.style.borderColor = ""; }, 2500);
+      return;
+    }
+  }
+  const titulo = kind==="llaveros" ? "LLAVERO PERSONALIZADO" : "FIGURA PERSONALIZADA";
+  const lines = [`¡Hola CH3D! Quiero encargar un ${titulo}:`, ""];
+  for(const f of form.fields){
+    if(values[f.key]){
+      lines.push(`• ${f.label}: ${values[f.key]}`);
+    }
+  }
+  lines.push("");
+  lines.push("📎 Adjunto fotos/referencias en este chat.");
+  lines.push("");
+  lines.push("Espero tu cotización. ¡Gracias!");
+  const msg = encodeURIComponent(lines.join("\n"));
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`, "_blank", "noopener");
+  closeCustomForm();
 }
 
 /* ============= CARRITO ============= */
@@ -898,7 +1061,10 @@ function checkoutWhatsApp(){
 }
 
 // Escape cierra carrito también
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();closeCustomForm();}});
+
+// Click fuera del modal de encargo también cierra
+document.getElementById("custom-modal").addEventListener("click", e=>{ if(e.target.id==="custom-modal") closeCustomForm(); });
 
 renderCats();renderGrid();renderRandom();cartRender();route();
 </script>
