@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chester3D · Mantenimiento · Bambu Lab A1</title>
+<meta name="description" content="Visor interactivo de mantenimiento para la impresora Bambu Lab A1 con AMS Lite. Identificación de piezas, limpieza y lubricación. Un recurso de CH3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F7FB; --ink:#1C2430; --g:#C23A2C; --g-dk:#9E2C20;
+  --line:#DCE3EC; --card:#FFFFFF; --card-2:#EAEFF6;
+  --ink-soft:#566072; --ink-faint:#8A94A3; --pine:#2E7D5B;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Fraunces",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+
+/* HEADER */
+header{background:#fff;color:var(--ink);display:flex;align-items:center;gap:14px;padding:0 18px;height:58px;flex:none;border-bottom:1px solid var(--line)}
+header .back{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);text-decoration:none;padding:7px 10px;border:1px solid var(--line);border-radius:7px;transition:.14s;font-weight:500}
+header .back:hover{color:var(--ink);background:var(--card-2);border-color:var(--ink-faint)}
+header .back svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+header .brand .mark{font-family:var(--mono);font-weight:600;background:var(--ink);color:#fff;padding:4px 8px;border-radius:7px;font-size:14px;letter-spacing:.02em}
+header .brand .full{font-family:var(--serif);font-weight:600;font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+header .sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.05em;text-transform:uppercase}
+header .sp{flex:1}
+.btn{font:inherit;cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line);background:#fff;color:var(--ink-soft);padding:6px 11px;border-radius:7px;font-weight:500;transition:.14s}
+.btn:hover{background:var(--card-2);color:var(--ink);border-color:var(--ink-faint)}
+.btn.accent{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.btn.accent:hover{background:var(--g-dk);border-color:var(--g-dk)}
+@media(max-width:720px){header .brand .full{display:none}header .sub{display:none}header{padding:0 12px;gap:8px}}
+
+/* Toolbar */
+.toolbar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);flex:none;align-items:center;flex-wrap:wrap}
+.toolbar .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-right:4px;font-weight:600}
+.btn.chip{padding:4px 10px;font-size:11px}
+.btn.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toolbar .sep{flex:1}
+
+/* Layout principal */
+main{flex:1;display:grid;grid-template-columns:280px 1fr 380px;min-height:0}
+aside{background:var(--card);overflow:auto;min-height:0}
+#left{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--card-2)}
+#right{border-left:1px solid var(--line)}
+
+#search{margin:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;font-size:13.5px;outline:none;transition:.14s}
+#search:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(28,36,48,.08)}
+#plist{overflow:auto;flex:1;padding-bottom:12px}
+.ghead{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);padding:14px 14px 6px;font-weight:600}
+.pitem{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:7px 14px;font-size:13px;color:var(--ink);font-family:var(--sans);transition:.1s;cursor:pointer}
+.pitem:hover{background:#fff}
+.pitem.on{background:var(--g);color:#fff}
+.pitem .num{font-family:var(--mono);font-size:10.5px;width:20px;color:var(--ink-faint);font-weight:500}
+.pitem.on .num{color:rgba(255,255,255,.7)}
+.pitem .dot{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+
+/* Stage central (SVG) */
+#stage{position:relative;min-width:0;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#svgwrap{width:100%;max-width:520px;max-height:100%;aspect-ratio:3/4;position:relative}
+#psvg{width:100%;height:100%;display:block}
+.hint{position:absolute;right:14px;bottom:12px;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);pointer-events:none;letter-spacing:.03em;text-align:right}
+.hint2{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);pointer-events:none;letter-spacing:.03em}
+
+/* Elementos SVG interactivos */
+.part{cursor:pointer;transition:.18s;stroke:#2a3647;stroke-width:1.2;stroke-linejoin:round}
+.part:hover{filter:brightness(1.08)}
+.part.on{stroke:var(--g);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(194,58,44,.35))}
+.part.dim{opacity:.22}
+.lbl-svg{fill:#fff;font-family:var(--mono);font-size:10px;font-weight:600;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.lbl-svg-bg{fill:var(--ink);pointer-events:none}
+body.maint .part{opacity:.9}
+
+/* Pin flotante */
+#tag{position:absolute;background:var(--ink);color:#fff;font-family:var(--mono);font-size:11.5px;padding:5px 10px;border-radius:5px;pointer-events:none;letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);display:none;z-index:5}
+
+/* Leyenda */
+#legend{position:absolute;left:14px;top:14px;display:none;flex-direction:column;gap:4px;background:rgba(255,255,255,.95);border:1px solid var(--line);padding:11px 12px;border-radius:9px;max-width:250px;box-shadow:0 4px 12px rgba(0,0,0,.08);z-index:4}
+body.maint #legend{display:flex}
+#legend .t{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);margin-bottom:4px;font-weight:600}
+.lg{display:flex;gap:9px;align-items:center;border:0;background:transparent;text-align:left;font-size:12.5px;padding:4px 6px;border-radius:5px;font-family:var(--sans);color:var(--ink);cursor:pointer}
+.lg:hover{background:var(--card-2)}
+.lg.on{background:var(--ink);color:#fff}
+.lg .sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.3)}
+
+/* Panel info derecha */
+#info{padding:18px;min-height:100%;font-family:var(--sans)}
+#info h2{margin:0;font-size:18px;line-height:1.22;font-family:var(--serif);font-weight:600;text-transform:uppercase;letter-spacing:.015em}
+#info h3{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);margin:18px 0 7px;font-weight:600}
+#info p{margin:0;line-height:1.55;color:var(--ink-soft)}
+.ihead{display:flex;gap:12px;align-items:flex-start}
+.ihead>div:nth-child(2){flex:1}
+.inum{background:var(--ink);color:#fff;font-family:var(--mono);font-weight:700;min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.en{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-top:3px;letter-spacing:.03em}
+.x{border:0;background:transparent;font-size:24px;line-height:1;color:var(--ink-faint);padding:0 4px;cursor:pointer}
+.x:hover{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;border-radius:999px;padding:3px 10px;background:var(--c,#ddd);color:#fff;border:1px solid rgba(0,0,0,.08);font-weight:500}
+.chip.ghost{background:transparent;color:var(--ink-soft);border-color:var(--line)}
+.chip.warn{background:#fff3cf;color:#6b4e00;border-color:#e3c76d}
+.how{border:1px solid var(--line);border-left:4px solid var(--c);background:#fff;border-radius:9px;padding:13px 14px;margin-top:14px}
+.prod{display:flex;flex-wrap:wrap;gap:7px;align-items:baseline}
+.prod b{font-family:var(--serif);font-weight:600;font-size:14px}
+.pdot{width:11px;height:11px;border-radius:50%;background:var(--c);align-self:center}
+.pd{flex-basis:100%;font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.how ol{margin:12px 0 8px;padding-left:22px}
+.how li{margin:5px 0;line-height:1.5;color:var(--ink)}
+.freq{font-size:13px;margin-top:10px;color:var(--ink)}
+.freq b{color:var(--g)}
+.warnbox{margin-top:11px;background:#fdecea;border:1px solid #e9b4ad;border-radius:7px;padding:9px 12px;font-size:13px;line-height:1.45;color:#6b1c12}
+.notebox{margin-top:11px;background:#eaf4ee;border:1px solid #b7dcc4;border-radius:7px;padding:9px 12px;font-size:13px;line-height:1.45;color:#1e4e30}
+
+/* Modal */
+#guide{position:fixed;inset:0;background:rgba(20,28,40,.55);display:none;place-items:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
+#guide.show{display:grid}
+#gcard{background:var(--card);max-width:720px;width:100%;max-height:88vh;overflow:auto;border-radius:16px;padding:28px;position:relative;box-shadow:0 30px 70px rgba(15,22,35,.35);font-family:var(--sans)}
+#gcard h2{margin:0 0 4px;font-family:var(--serif);font-weight:600;text-transform:uppercase;letter-spacing:.015em;font-size:22px}
+#gcard h3{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:22px 0 8px;color:var(--ink-faint);font-weight:600}
+#gcard p,#gcard li{color:var(--ink)}
+#gcard ol{padding-left:22px}
+#gcard li{margin:6px 0;line-height:1.5}
+#gcard table{border-collapse:collapse;width:100%}
+#gcard th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;white-space:nowrap;font-size:13px;width:36%;font-weight:600;color:var(--ink);font-family:var(--mono)}
+#gcard td{padding:9px 0;font-size:13px;line-height:1.45;border-top:1px solid var(--line);color:var(--ink-soft)}
+#gcard th{border-top:1px solid var(--line)}
+.nota{font-size:12px;color:var(--ink-faint);margin-top:16px;font-family:var(--mono);letter-spacing:.02em}
+.gx{position:absolute;right:14px;top:12px;border:1px solid var(--line);background:#fff;font-size:20px;width:34px;height:34px;border-radius:8px;cursor:pointer;color:var(--ink-soft);line-height:1}
+.gx:hover{color:var(--ink);background:var(--card-2)}
+
+#bParts{display:none}
+@media(max-width:980px){
+  main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  #left{position:absolute;z-index:10;left:0;top:106px;bottom:0;width:78%;max-width:310px;transform:translateX(-100%);transition:.2s;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  body.parts-open #left{transform:none}
+  #right{border-left:0;border-top:1px solid var(--line);max-height:45vh}
+  #bParts{display:inline-block}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" aria-label="Volver a Chester3D">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    <span>Volver a Chester3D</span>
+  </a>
+  <a class="brand" href="index.html">
+    <span class="mark">CH3D</span>
+    <span class="full">Chester3D</span>
+  </a>
+  <div class="sub">Visor · Mantenimiento · Bambu Lab A1</div>
+  <div class="sp"></div>
+  <button class="btn accent" id="bGuide">Guía general</button>
+</header>
+<div class="toolbar">
+  <button class="btn chip" id="bParts">Piezas</button>
+  <span class="lbl">Modo:</span>
+  <button class="btn chip on" id="bNormal">Normal</button>
+  <button class="btn chip" id="bMaint">Por tipo de producto</button>
+  <button class="btn chip" id="bAMS">Mostrar AMS Lite</button>
+</div>
+<main>
+  <aside id="left">
+    <input id="search" type="search" placeholder="Buscar pieza…" autocomplete="off">
+    <div id="plist"></div>
+  </aside>
+  <section id="stage">
+    <div id="svgwrap">
+      <svg id="psvg" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fondo mesa (sutil) -->
+        <ellipse cx="200" cy="500" rx="190" ry="15" fill="#e4ebf5" opacity=".4"/>
+
+        <!-- BASE (parte inferior) -->
+        <g id="g-base">
+          <rect class="part" id="p-base" x="55" y="340" width="290" height="130" rx="6" fill="#dde3eb"/>
+        </g>
+
+        <!-- PANTALLA (lado derecho de la base) -->
+        <g id="g-screen">
+          <rect class="part" id="p-screen" x="315" y="370" width="40" height="55" rx="5" fill="#1C2430"/>
+        </g>
+
+        <!-- RIELES EJE Y (sobre la base) -->
+        <g id="g-rail-y">
+          <rect class="part" id="p-rail-y" x="100" y="355" width="200" height="12" rx="2" fill="#b7bfc9"/>
+          <rect class="part" x="100" y="420" width="200" height="12" rx="2" fill="#b7bfc9" pointer-events="none"/>
+        </g>
+
+        <!-- CAMA / CARRO Y -->
+        <g id="g-bed">
+          <rect class="part" id="p-bed" x="105" y="370" width="195" height="55" rx="4" fill="#c4a876"/>
+        </g>
+
+        <!-- MOTOR Y (atrás) -->
+        <g id="g-motor-y">
+          <rect class="part" id="p-motor-y" x="175" y="328" width="50" height="22" rx="3" fill="#2a2d33"/>
+        </g>
+
+        <!-- COLUMNAS LATERALES (dos postes verticales) -->
+        <g id="g-cols">
+          <rect class="part" id="p-col-l" x="60" y="80" width="28" height="265" rx="3" fill="#c7ced6"/>
+          <rect class="part" x="312" y="80" width="28" height="265" rx="3" fill="#c7ced6" pointer-events="none"/>
+        </g>
+
+        <!-- PÓRTICO SUPERIOR -->
+        <g id="g-top">
+          <rect class="part" id="p-top" x="55" y="65" width="290" height="22" rx="4" fill="#a7b1bd"/>
+        </g>
+
+        <!-- VIGA EJE X (horizontal) -->
+        <g id="g-beam-x">
+          <rect class="part" id="p-beam-x" x="90" y="188" width="220" height="16" rx="3" fill="#8e97a2"/>
+        </g>
+
+        <!-- CARRO X / CABEZAL (lado izquierdo, como en tu foto) -->
+        <g id="g-head">
+          <g class="part" id="p-head">
+            <rect x="115" y="150" width="55" height="78" rx="6" fill="#f3f3f3"/>
+            <rect x="122" y="162" width="18" height="10" rx="2" fill="#1C2430"/>
+            <rect x="128" y="215" width="12" height="10" fill="#1C2430"/>
+          </g>
+        </g>
+
+        <!-- EXTRUSOR -->
+        <g id="g-extr">
+          <rect class="part" id="p-extr" x="142" y="162" width="28" height="30" rx="3" fill="#dcdfe3"/>
+        </g>
+
+        <!-- HOTEND + boquilla (debajo del cabezal) -->
+        <g id="g-hotend">
+          <rect class="part" id="p-hotend" x="128" y="225" width="26" height="18" rx="2" fill="#4a5058"/>
+          <polygon points="135,243 147,243 145,253 137,253" class="part" id="p-nozzle" fill="#8a9099" pointer-events="none"/>
+        </g>
+
+        <!-- VENTILADOR DE CAPA -->
+        <g id="g-fan">
+          <circle class="part" id="p-fan" cx="105" cy="200" r="13" fill="#2f353d"/>
+          <circle cx="105" cy="200" r="7" fill="#1C2430" pointer-events="none"/>
+        </g>
+
+        <!-- CORREA EJE X (línea del pórtico) -->
+        <g id="g-belt-x">
+          <path class="part" id="p-belt-x" d="M 100 196 L 300 196" stroke="#1C2430" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+        </g>
+
+        <!-- MOTORES EJE Z (debajo de las columnas) -->
+        <g id="g-motor-z">
+          <rect class="part" id="p-motor-z" x="63" y="320" width="22" height="22" rx="2" fill="#2a2d33"/>
+          <rect class="part" x="315" y="320" width="22" height="22" rx="2" fill="#2a2d33" pointer-events="none"/>
+        </g>
+
+        <!-- CABLES / FUNDA -->
+        <g id="g-cables">
+          <path class="part" id="p-cables" d="M 170 170 Q 170 130 250 125 L 310 110" stroke="#2a2d33" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- POLEAS CoreXY arriba (dos círculos) -->
+        <g id="g-pulleys">
+          <circle class="part" id="p-pulleys" cx="85" cy="76" r="6" fill="#64696f"/>
+          <circle class="part" cx="315" cy="76" r="6" fill="#64696f" pointer-events="none"/>
+        </g>
+
+        <!-- AMS Lite (lado derecho, oculto por defecto) -->
+        <g id="g-ams" style="display:none">
+          <rect class="part" id="p-ams" x="345" y="100" width="48" height="240" rx="8" fill="#dadde2"/>
+          <circle cx="369" cy="140" r="12" fill="#b5bac1" pointer-events="none"/>
+          <circle cx="369" cy="180" r="12" fill="#b5bac1" pointer-events="none"/>
+          <circle cx="369" cy="220" r="12" fill="#b5bac1" pointer-events="none"/>
+          <circle cx="369" cy="260" r="12" fill="#b5bac1" pointer-events="none"/>
+        </g>
+
+        <!-- Línea punteada suelo -->
+        <line x1="20" y1="475" x2="380" y2="475" stroke="#c9d1db" stroke-width="1" stroke-dasharray="4,3"/>
+      </svg>
+    </div>
+    <div id="legend"><div class="t">Qué usar en cada pieza</div></div>
+    <div id="tag"></div>
+    <div class="hint">Tocá una pieza para ver su mantenimiento</div>
+    <div class="hint2" id="hint2">Vista simplificada frontal</div>
+  </section>
+  <aside id="right"><div id="info"></div></aside>
+</main>
+<div id="guide"><div id="gcard"><button class="gx">×</button><div id="gbody"></div></div></div>
+
+<script>
+// ============ DATOS ============
+const CATS = {
+  aceite:   { n:"Aceite liviano",    c:"#d4a73a", d:"Aceite liviano tipo máquina de afeitar o el de Bambu. En gotas." },
+  grasa:    { n:"Grasa",             c:"#7a4a2a", d:"Grasa para husillos. Capa fina." },
+  alcohol:  { n:"Alcohol isopropílico",c:"#3E6DA8",d:"Alcohol isopropílico 90%+ con trapo sin pelusa." },
+  seco:     { n:"Limpiar en seco",   c:"#8A94A3", d:"Trapo seco, pincel o soplador. Sin líquidos." },
+  nolube:   { n:"NO lubricar",       c:"#C23A2C", d:"Correas, ruedas y rieles de acero del A1: nunca aceite ni grasa (ver pieza)." },
+  elec:     { n:"Electrónica (sin líquidos)", c:"#1C2430", d:"Apagada y desenchufada. Solo pincel o aire." },
+  caliente: { n:"Se limpia en caliente", c:"#C4922E", d:"Con la boquilla caliente, pinzas y guantes." }
+};
+
+const PARTS = {
+  // Estructura
+  "p-top":    {n:"Pórtico superior", en:"Top crossbar", g:"Estructura", cat:"seco",
+    f:"Une las dos columnas por arriba. Dentro aloja las poleas y la correa del CoreXY.",
+    p:["Con la impresora apagada, pasá un trapo seco por la superficie y los bordes."],
+    fr:"Cada mes."},
+  "p-col-l":  {n:"Columnas laterales", en:"Side uprights", g:"Estructura", cat:"seco",
+    f:"Son los dos postes verticales de aluminio. Por adentro suben los husillos del eje Z.",
+    p:["Trapo seco por las caras externas e internas. Sacá el polvo acumulado con pincel."],
+    fr:"Cada mes."},
+  "p-base":   {n:"Base (chasis inferior)", en:"Base chassis", g:"Estructura", cat:"seco",
+    f:"La caja inferior que sostiene todo: electrónica, motor Y, placa madre y los rieles del eje Y.",
+    p:["Con la impresora apagada y fría, trapo seco por la superficie y pincel por las rejillas."],
+    fr:"Semanal.",w:"No uses líquidos cerca de las rejillas de la base."},
+
+  // Eje Y (cama)
+  "p-rail-y": {n:"Rieles lineales del eje Y", en:"Y linear rails", g:"Eje Y (cama)", cat:"aceite",
+    f:"Son los dos rieles de acero sobre los que corre la cama (las dos barras brillantes que ves en tu foto). ESTA ES LA GRAN DIFERENCIA CON LA ENDER: la A1 sí lleva aceite acá.",
+    p:[
+      "Apagá la impresora y llevá la cama a mano hasta un extremo.",
+      "Limpiá cada riel con alcohol isopropílico y trapo sin pelusa.",
+      "Poné 2-3 gotas de aceite liviano a lo largo de cada riel.",
+      "Movés la cama a mano de punta a punta varias veces para repartir.",
+      "Sacá el sobrante con trapo limpio."
+    ],
+    fr:"Cada mes o cada ~500 horas de impresión.",
+    w:"No uses grasa: traba los rodamientos. Poco aceite: no debe gotear sobre la cama."},
+  "p-bed":    {n:"Cama caliente + placa PEI", en:"Heated bed + PEI plate", g:"Eje Y (cama)", cat:"alcohol",
+    f:"La placa texturizada PEI donde se pega la pieza. Es removible, imantada.",
+    p:[
+      "En cada impresión: con la placa fría, limpiá con alcohol isopropílico + trapo sin pelusa.",
+      "Cada mes: lavala con agua tibia y detergente neutro. Enjuagá y secá bien antes de volver a ponerla.",
+      "No la toques con los dedos antes de imprimir."
+    ],
+    fr:"Alcohol cada 2-3 impresiones. Lavado con agua: mensual.",
+    w:"No uses acetona ni esponja abrasiva. La textura es irreemplazable si la rayás."},
+  "p-motor-y":{n:"Motor paso a paso del eje Y", en:"Y stepper motor", g:"Eje Y (cama)", cat:"elec",
+    f:"Mueve la correa del eje Y. Está en la parte trasera de la base.",
+    p:["Con la impresora apagada, sacá el polvo con pincel o aire. Revisá que el conector esté firme."],
+    fr:"Cada 3 meses.", w:"No lo lubriques. Nunca líquidos."},
+
+  // Eje X (cabezal)
+  "p-beam-x": {n:"Viga del eje X", en:"X-axis beam", g:"Eje X (cabezal)", cat:"aceite",
+    f:"La viga horizontal por la que se desliza el cabezal. En la A1 el cabezal corre sobre un carril interno en esa viga (no sobre ruedas como la Ender).",
+    p:[
+      "Con la impresora apagada, movés el cabezal a un extremo.",
+      "Pasá alcohol en el carril para sacar polvo y restos viejos.",
+      "Una gota de aceite liviano por el canal del carril.",
+      "Movés el cabezal manualmente de lado a lado para repartir."
+    ],
+    fr:"Cada 2-3 meses.",
+    w:"Poca cantidad. Si gotea, puede manchar las piezas impresas."},
+  "p-belt-x": {n:"Correa del eje X / CoreXY", en:"X belt / CoreXY belt", g:"Eje X (cabezal)", cat:"nolube",
+    f:"La correa dentada que mueve el cabezal. En la A1 es parte de un sistema CoreXY-simplificado.",
+    p:[
+      "Sacale el polvo con pincel seco.",
+      "Revisá tensión: debe vibrar como una cuerda al tocarla con el dedo.",
+      "Mirá que los dientes no estén gastados o deshilachados."
+    ],
+    fr:"Cada 3 meses.",
+    w:"NUNCA aceite ni grasa: la correa patina y arruinás las impresiones."},
+  "p-pulleys":{n:"Poleas CoreXY superiores", en:"CoreXY idlers", g:"Eje X (cabezal)", cat:"seco",
+    f:"Las poleas que redireccionan la correa en las esquinas superiores del pórtico.",
+    p:["Pincel seco para sacar polvo. Revisá que giren libres."],
+    fr:"Cada 3 meses.", w:"No lubriques: las correas deben agarrar."},
+
+  // Cabezal
+  "p-head":   {n:"Cabezal (carcasa)", en:"Print head shroud", g:"Cabezal", cat:"seco",
+    f:"La carcasa blanca que envuelve el extrusor, hotend y ventiladores. En tu A1 va del lado izquierdo.",
+    p:["Con la impresora apagada y fría, sopla el polvo con aire o pincel. Sacá pelusitas del ducto de aire."],
+    fr:"Cada mes.", w:"No uses líquidos sobre el cabezal."},
+  "p-extr":   {n:"Extrusor (direct drive)", en:"Direct-drive extruder", g:"Cabezal", cat:"seco",
+    f:"Empuja el filamento hacia el hotend. En la A1 es direct drive (el motor está encima del cabezal).",
+    p:[
+      "Con la impresora apagada, limpiá el engranaje con pincel o cepillo seco.",
+      "Si notás que patina: abrí la tapa del extrusor, limpiá el engranaje con cepillo y revisá si está gastado."
+    ],
+    fr:"Cada cambio de filamento o si patina.",
+    w:"NO lubriques el engranaje: necesita agarre con el filamento."},
+  "p-hotend": {n:"Hotend (bloque calefactor)", en:"Hotend", g:"Cabezal", cat:"caliente",
+    f:"Calienta y funde el filamento antes de la boquilla. En la A1 el hotend es modular (de recambio fácil).",
+    p:[
+      "Calentá a 200°C con la cama fría.",
+      "Con pinzas y guantes, pasá cepillo de bronce sobre el bloque para sacar restos quemados.",
+      "Dejá enfriar antes de guardar."
+    ],
+    fr:"Cada 2 semanas o si ves quemado.",
+    w:"Está MUY caliente. Nada de alcohol ni líquidos en caliente."},
+  "p-nozzle": {n:"Boquilla (nozzle)", en:"Nozzle", g:"Cabezal", cat:"caliente",
+    f:"La punta por donde sale el filamento. La A1 viene con 0.4mm pero se puede cambiar por otras (0.2, 0.6, 0.8).",
+    p:[
+      "Con la boquilla a 200°C, pasá suavemente cepillo de bronce.",
+      "Si está tapada: hacer 'cold pull' con filamento de limpieza, o aguja 0.4mm en caliente."
+    ],
+    fr:"Al cambiar color o si ves hilos finos.",
+    w:"Nunca la toques con los dedos ni con herramienta en frío (se raya)."},
+  "p-fan":    {n:"Ventilador de capa", en:"Part cooling fan", g:"Cabezal", cat:"seco",
+    f:"Enfría la pieza que se está imprimiendo. Está integrado en la carcasa del cabezal.",
+    p:[
+      "Con la impresora apagada y fría, trabá las aspas con un palito.",
+      "Soplá el polvo con aire o pincel. Que las aspas no giren mientras soplás."
+    ],
+    fr:"Cada mes.", w:"No lo aceites. Si suena raro o no gira, se reemplaza completo."},
+
+  // Z y electrónica
+  "p-motor-z":{n:"Motores eje Z (izq/der)", en:"Z stepper motors", g:"Eje Z", cat:"elec",
+    f:"Dos motores (uno por columna) que mueven los husillos del Z para subir/bajar la viga X.",
+    p:["Con la impresora apagada, sacá el polvo con pincel. Revisá conectores."],
+    fr:"Cada 3 meses.", w:"No líquidos. En la A1 los husillos Z no son visibles desde afuera: para engrasarlos hay que desarmar (hacelo solo si tenés experiencia)."},
+  "p-screen": {n:"Pantalla táctil", en:"Touchscreen", g:"Electrónica", cat:"elec",
+    f:"La pantalla a la derecha de la base. Muestra estado, menús y controles.",
+    p:[
+      "Con impresora apagada, trapo de microfibra seco.",
+      "Si hay manchas, humedecé APENAS el trapo con alcohol (nunca rociar directo)."
+    ],
+    fr:"Cuando se ensucie.", w:"No dejes entrar líquido por los bordes."},
+  "p-cables": {n:"Cables y funda trenzada", en:"Cables and braided sleeve", g:"Electrónica", cat:"seco",
+    f:"Llevan corriente y señales al cabezal. La A1 usa una funda plana trenzada.",
+    p:["Revisá que la funda no esté rota ni pinzada. Trapo seco si tiene polvo."],
+    fr:"Cada mes.", w:"Nunca muevas el cabezal tirando de los cables."},
+
+  // AMS Lite
+  "p-ams":    {n:"AMS Lite (multicolor)", en:"AMS Lite", g:"AMS Lite", cat:"seco",
+    f:"El sistema de multicolor de la A1: 4 carretes con rodillos y sensor. Va al costado de la impresora.",
+    p:[
+      "Trapo seco por las partes externas.",
+      "Cada 2 meses: abrí la tapa y limpiá los rodillos guía con alcohol en un trapo (sin empapar).",
+      "Revisá que no haya restos de filamento enganchados en los sensores."
+    ],
+    fr:"Semanal por fuera. Rodillos: cada 2 meses.",
+    w:"No uses lubricante en los rodillos: necesitan agarre."}
+};
+
+// Grupos de visualización
+const GROUPS = ["Estructura","Eje Y (cama)","Eje X (cabezal)","Cabezal","Eje Z","Electrónica","AMS Lite"];
+
+// ============ ESTADO ============
+const S = { sel:null, maint:false, ams:false, filterCat:null };
+
+// ============ UI ============
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const plist = $("#plist");
+const info = $("#info");
+const stage = $("#stage");
+
+function renderList(q=""){
+  plist.innerHTML = "";
+  let idx = 0;
+  const query = q.toLowerCase().trim();
+  GROUPS.forEach(g=>{
+    const items = Object.entries(PARTS).filter(([k,v])=>v.g===g);
+    const matched = items.filter(([k,v])=>!query || v.n.toLowerCase().includes(query) || v.en.toLowerCase().includes(query));
+    // Si grupo es AMS y no está mostrado, skip
+    if(g==="AMS Lite" && !S.ams) return;
+    if(!matched.length) return;
+    const h = document.createElement("div");
+    h.className = "ghead";
+    h.textContent = g;
+    plist.appendChild(h);
+    matched.forEach(([k,v])=>{
+      idx++;
+      const b = document.createElement("button");
+      b.className = "pitem" + (S.sel===k?" on":"");
+      b.dataset.k = k;
+      const c = CATS[v.cat].c;
+      b.innerHTML = `<span class="num">${String(idx).padStart(2,"0")}</span><span class="dot" style="background:${c}"></span><span>${v.n}</span>`;
+      b.onclick = () => select(k);
+      plist.appendChild(b);
+    });
+  });
+}
+
+function renderInfo(){
+  if(!S.sel){
+    info.innerHTML = `
+      <h2>Bambu Lab A1</h2>
+      <div class="en">Visor de mantenimiento</div>
+      <p style="margin-top:14px">Impresora FDM de Bambu Lab con sistema CoreXY-simplificado. Tocá una pieza en la lista o en el diagrama para ver cómo limpiarla y cada cuánto.</p>
+      <p style="margin-top:10px;font-size:13px;color:var(--ink-faint)">Esta versión es una <b>base inicial</b> con las piezas principales. Vamos a sumar más detalles (husillos Z internos, placa madre, fuente, pulsadores de nivelación) en próximas vueltas.</p>
+      <div class="notebox"><b>Diferencia clave con la Ender 3 V3 SE:</b> la A1 tiene <b>rieles de acero</b> en el eje Y, no ruedas. Eso significa que acá SÍ se lubrica con aceite (en los rieles del Y y el carril del X), cosa que en la Ender es prohibido.</div>
+      <p style="margin-top:14px;font-size:12px;color:var(--ink-faint)">Fuentes: wiki oficial de Bambu Lab + experiencia en taller CH3D.</p>`;
+    return;
+  }
+  const p = PARTS[S.sel];
+  const cat = CATS[p.cat];
+  info.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between">
+      <div class="ihead">
+        <div class="inum">${Object.keys(PARTS).indexOf(S.sel)+1}</div>
+        <div>
+          <h2>${p.n}</h2>
+          <div class="en">${p.en}</div>
+        </div>
+      </div>
+      <button class="x" onclick="select(null)" aria-label="Cerrar">×</button>
+    </div>
+    <div class="chips">
+      <span class="chip" style="--c:${cat.c}">${cat.n}</span>
+      <span class="chip ghost">${p.g}</span>
+    </div>
+    <h3>Qué hace</h3>
+    <p>${p.f}</p>
+    <div class="how" style="--c:${cat.c}">
+      <div class="prod"><span class="pdot"></span><b>${cat.n}</b><span class="pd">${cat.d}</span></div>
+      <h3 style="margin-top:14px">Cómo se hace</h3>
+      <ol>${p.p.map(s=>`<li>${s}</li>`).join("")}</ol>
+      <div class="freq"><b>Cada cuánto:</b> ${p.fr}</div>
+      ${p.w?`<div class="warnbox">⚠ ${p.w}</div>`:""}
+    </div>`;
+}
+
+function select(k){
+  S.sel = k;
+  // marcar en SVG
+  $$(".part").forEach(el=>{
+    el.classList.remove("on");
+    el.classList.remove("dim");
+  });
+  if(k){
+    const el = document.getElementById(k);
+    if(el){
+      el.classList.add("on");
+      // dim siblings
+      if(S.maint) $$(".part").forEach(e=>{ if(e!==el) e.classList.add("dim"); });
+    }
+  }
+  renderInfo();
+  renderList($("#search").value);
+}
+window.select = select;
+
+// MODO MANTENIMIENTO
+function toggleMaint(on){
+  S.maint = on;
+  document.body.classList.toggle("maint", on);
+  $("#bNormal").classList.toggle("on", !on);
+  $("#bMaint").classList.toggle("on", on);
+  // En modo maint colorear por categoría
+  $$(".part").forEach(el=>{
+    const k = el.id;
+    const p = PARTS[k];
+    if(p && on){
+      el.style.fill = CATS[p.cat].c;
+      el.style.opacity = ".88";
+    } else {
+      el.style.fill = "";
+      el.style.opacity = "";
+    }
+  });
+  renderLegend();
+}
+function renderLegend(){
+  const l = $("#legend");
+  const items = Object.entries(CATS).map(([k,c])=>
+    `<button class="lg${S.filterCat===k?" on":""}" data-k="${k}"><span class="sw" style="background:${c.c}"></span><span>${c.n}</span></button>`
+  ).join("");
+  l.innerHTML = `<div class="t">Qué usar en cada pieza</div>${items}`;
+  l.querySelectorAll(".lg").forEach(b=>{
+    b.onclick = ()=>{
+      S.filterCat = S.filterCat===b.dataset.k ? null : b.dataset.k;
+      renderLegend();
+      applyFilter();
+    };
+  });
+}
+function applyFilter(){
+  $$(".part").forEach(el=>{
+    const k = el.id;
+    const p = PARTS[k];
+    if(!p) return;
+    if(S.filterCat && p.cat !== S.filterCat){
+      el.classList.add("dim");
+    } else {
+      el.classList.remove("dim");
+    }
+  });
+}
+
+// MOSTRAR AMS
+function toggleAMS(on){
+  S.ams = on;
+  $("#bAMS").classList.toggle("on", on);
+  $("#bAMS").textContent = on ? "Ocultar AMS Lite" : "Mostrar AMS Lite";
+  document.getElementById("g-ams").style.display = on?"":"none";
+  renderList($("#search").value);
+}
+
+// Eventos
+$$(".part").forEach(el=>{
+  const k = el.id;
+  if(!PARTS[k]) return;
+  el.addEventListener("click", ()=>select(k));
+  el.addEventListener("mouseenter", e=>{
+    const tag = $("#tag");
+    tag.textContent = PARTS[k].n;
+    tag.style.display = "block";
+    const svgWrap = $("#svgwrap").getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    tag.style.left = (rect.left - stageRect.left + rect.width/2 - 60) + "px";
+    tag.style.top = (rect.top - stageRect.top - 32) + "px";
+  });
+  el.addEventListener("mouseleave", ()=>{ $("#tag").style.display="none"; });
+});
+
+$("#search").addEventListener("input", e=>renderList(e.target.value));
+$("#bNormal").onclick = ()=>toggleMaint(false);
+$("#bMaint").onclick = ()=>toggleMaint(true);
+$("#bAMS").onclick = ()=>toggleAMS(!S.ams);
+$("#bParts").onclick = ()=>document.body.classList.toggle("parts-open");
+
+// GUIA GENERAL (modal)
+$("#bGuide").onclick = ()=>{
+  const gbody = $("#gbody");
+  gbody.innerHTML = `
+    <h2>Guía general · Bambu Lab A1</h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;margin-top:4px">Resumen de mantenimiento para tu A1 según wiki oficial de Bambu Lab.</p>
+
+    <h3>Antes de empezar</h3>
+    <ol>
+      <li>Apagá y desenchufá la impresora. Esperá que la cama y el hotend enfríen (salvo limpieza de boquilla).</li>
+      <li>Trabajá de arriba hacia abajo: el polvo cae y lo limpiás de último.</li>
+      <li>Usá poco producto: una gota de aceite, una línea muy fina de grasa.</li>
+    </ol>
+
+    <h3>Productos</h3>
+    <table>
+      <tr><th>Aceite liviano</th><td>Rieles del eje Y y carril del eje X. Bambu vende el suyo; también sirve aceite de máquina de afeitar o 3-in-One liviano.</td></tr>
+      <tr><th>Grasa</th><td>Solo para husillos internos del Z (si desarmás). En uso normal no se toca.</td></tr>
+      <tr><th>Alcohol isopropílico</th><td>Placa PEI (antes de cada impresión), limpieza de rieles.</td></tr>
+      <tr><th>Trapo + pincel + aire</th><td>Para el polvo y restos de filamento. Trapo sin pelusa.</td></tr>
+      <tr><th>WD-40 original</th><td>SOLO como limpiador sobre el trapo. Nunca directo. No reemplaza al aceite.</td></tr>
+    </table>
+
+    <h3>Calendario</h3>
+    <ol>
+      <li><b>En cada impresión:</b> Limpiar placa PEI con alcohol.</li>
+      <li><b>Semanal:</b> Base, polvo, revisar correas.</li>
+      <li><b>Mensual:</b> Aceite en rieles Y, viga X, placa a lavado profundo, ventiladores.</li>
+      <li><b>Cada 2-3 meses:</b> Correas (tensión), pantalla, cables, motores (polvo), rodillos del AMS.</li>
+    </ol>
+
+    <div class="nota">Frecuencias orientativas basadas en wiki oficial de Bambu Lab. Ajustá según cuánto la uses.</div>`;
+  $("#guide").classList.add("show");
+};
+$(".gx").onclick = ()=>$("#guide").classList.remove("show");
+$("#guide").onclick = e=>{ if(e.target.id==="guide") $("#guide").classList.remove("show"); };
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ $("#guide").classList.remove("show"); if(S.sel) select(null); }
+});
+
+// Inicializar
+renderList();
+renderInfo();
+renderLegend();
+</script>
+</body>
+</html>
